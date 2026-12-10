@@ -69,6 +69,14 @@ services:
   order-processing-service:
     image: passwordnotsafe/order-processing-service:latest
     restart: always
+    # Healthy when the service answers / on 4007.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4007/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
     networks:
       - my_network
     depends_on:
@@ -84,6 +92,14 @@ services:
   product-catalog-service:
     image: passwordnotsafe/produkt-catalog-service:latest
     restart: always
+    # Healthy when the service answers / on 4005.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4005/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
     networks:
       - my_network
     depends_on:
@@ -105,6 +121,14 @@ services:
     build:
       context: https://github.com/DevOps22-Grupp1/user-management-service.git#aee9df1b228a020108243147e66236167d3027b9:backend
     restart: always
+    # Healthy when the service answers / on 4006.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4006/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
     networks:
       - my_network
     depends_on:
