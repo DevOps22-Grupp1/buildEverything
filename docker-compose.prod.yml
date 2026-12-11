@@ -19,7 +19,7 @@ services:
   # anyone sign up as admin.
   home-page-service:
     build:
-      context: https://github.com/DevOps22-Grupp1/home-page-service.git#a4423475b89632c704ba510ceb0976b376f26b3c:backend
+      context: https://github.com/DevOps22-Grupp1/home-page-service.git#88e5f350e59adda051ef5b5ac3c40ef0f34c0ff7:backend
     restart: always
     # Healthy when the shop's start page answers 200 (Python's urllib: the image has no curl or wget).
     # Checked every 2 s while starting: Traefik routes nothing to the container until its first
@@ -59,7 +59,12 @@ services:
       - "traefik.http.routers.scamazon.tls.certresolver=myresolver"
       # /scamazon -> /scamazon/, then the prefix off; stripPrefix sets X-Forwarded-Prefix,
       # which the app uses to build its links
-      - "traefik.http.routers.scamazon.middlewares=scamazon-slash,scamazon-strip"
+      - "traefik.http.routers.scamazon.middlewares=scamazon-slash,scamazon-strip,scamazon-csp"
+      # Content-Security-Policy. Scripts: this site plus jQuery and Slick from their CDNs (the
+      # classic design); no inline script (home-page-service#22 moved it all to static files).
+      # Images: any https host, since product images are URLs stored in the catalogue.
+      # Tried in all five designs: no violations.
+      - "traefik.http.middlewares.scamazon-csp.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' https://code.jquery.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       - "traefik.http.middlewares.scamazon-slash.redirectregex.regex=^(https?://[^/]+/scamazon)$$"
       - "traefik.http.middlewares.scamazon-slash.redirectregex.replacement=$${1}/"
       - "traefik.http.middlewares.scamazon-slash.redirectregex.permanent=true"
